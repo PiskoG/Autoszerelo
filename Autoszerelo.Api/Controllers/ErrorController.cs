@@ -1,0 +1,24 @@
+﻿using Autoszerelo.Api.Exceptions;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Autoszerelo.Api.Controllers;
+
+[ApiController]
+[ApiExplorerSettings(IgnoreApi = true)]
+public class ErrorController : ControllerBase
+{
+    [Route("/error")]
+    public IActionResult HandleError()
+    {
+        var exception = HttpContext.Features.Get<IExceptionHandlerFeature>()?.Error;
+
+        if (exception is EntityNotFoundException)
+        {
+            return Problem(detail: exception.Message, 
+                statusCode: StatusCodes.Status404NotFound);
+        }
+
+        return Problem(detail: exception?.Message);
+    }
+}
