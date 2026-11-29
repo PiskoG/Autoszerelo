@@ -1,0 +1,175 @@
+﻿@page "/Customers"
+@inject CustomerApiClient CustomerApi
+@inject IJSRuntime JS
+
+<PageTitle>Ügyfelek</PageTitle>
+
+<h1>Ügyfelek</h1>
+
+@if (_errorMessage is not null)
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">@(_editingId is null ? "Új ügyfél" : $"Ügyfél módosítása (#{_editingId})")</h5>
+
+        <EditForm Model="_form" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+
+            <div class="mb-2">
+                <label class="form-label">Név</label>
+                <InputText class="form-control" @bind-Value="_form.Name" />
+                <ValidationMessage For="() => _form.Name" />
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label">Lakcím</label>
+                <InputText class="form-control" @bind-Value="_form.Address" />
+                <ValidationMessage For="() => _form.Address" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email cím</label>
+                <InputText class="form-control" @bind-Value="_form.Email" />
+                <ValidationMessage For="() => _form.Email" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Mentés</button>
+            @if (_editingId is not null)
+            {
+                <button type="button" class="btn btn-secondary ms-2" @onclick="CancelEdit">Mégse</button>
+            }
+        </EditForm>
+    </div>
+</div>
+
+@if (_customers is null)
+{
+    <p><em>Betöltés...</em></p>
+}else if (_customers.Count == 0)
+{
+    <p>Még nincs felvett ügyfél. :c</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+    <thead>
+    <tr>
+        <th>Ügyfélszám</th>
+        <th>Név</th>
+        <th>Lakcím</th>
+        <th>Email</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+        @foreach (var customer in _customers)
+        {
+            <tr>
+                <td>@customer.Id</td>
+                <td>@customer.Name</td>
+                <td>@customer.Address</td>
+                <td>@customer.Email</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary" @onclick="() => StartEdit(customer)">Szerkesztés</button>
+                    <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => DeleteAsync(customer)">Törlés</button>
+                    </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+
+
+@code {
+    private List<CustomerDto>? _customers;
+    private CustomerRequest _form = new();
+    private int? _editingId;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _customers = await CustomerApi.GetCustomersAsync();
+            _errorMessage = null;
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage ="Nem sikerült elérni a szervert. Fut az API?";
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            if (_editingId is null)
+            {
+                await CustomerApi.AddCustomerAsync(_form);
+            }
+            else
+            {
+                await CustomerApi.UpdateCustomerAsync(_editingId.Value, _form);
+            }
+            
+            CancelEdit();
+            await LoadAsync();
+        }
+        catch (HttpRequestException exc)
+        {
+            _errorMessage = $"A mentés nem sikerült. {exc.Message}";
+        }
+    }
+
+    private void StartEdit(CustomerDto customer)
+    {
+        _editingId = customer.Id;
+        _form = new CustomerRequest
+        {
+            Name = customer.Name,
+            Address = customer.Address,
+            Email = customer.Email
+        };
+    }
+
+    private void CancelEdit()
+    {
+        _editingId = null;
+        _form = new CustomerRequest();
+    }
+
+    private async Task DeleteAsync(CustomerDto customer)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm", $"Biztosan törlöd: {customer.Name}? Az ügyfél összes munkája is törlődni fog!"
+        );
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await CustomerApi.DeleteCustomerAsync(customer.Id);
+            if (_editingId == customer.Id)
+            {
+                CancelEdit();
+            }
+
+            await LoadAsync();
+        }
+        catch (HttpRequestException exceptionnnnnn)
+        {
+            _errorMessage = $"A törlés nem sikerült: {exceptionnnnnn.Message}";
+        }
+    }
+}

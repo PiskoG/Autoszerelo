@@ -5,7 +5,7 @@ namespace Autoszerelo.Frontend.Services;
 
 public class CustomerApiClient(HttpClient httpClient)
 {
-    public async Task<List<CustomerDto>> GetCustomerAsync()
+    public async Task<List<CustomerDto>> GetCustomersAsync()
     {
         var response = await httpClient.
             GetFromJsonAsync<GetCustomersResponse>("Customer");
