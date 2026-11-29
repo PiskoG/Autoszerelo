@@ -9,6 +9,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy => policy
+        .WithOrigins("http://localhost:5111")
+        .AllowAnyHeader()
+        .AllowAnyMethod());
+});
+    
 builder.Services.AddDbContext<AppDbContext>(options => 
     options.UseSqlite(builder.Configuration.GetConnectionString("AutoszereloDb")));
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
@@ -20,6 +28,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 app.UseExceptionHandler("/Error");
+app.UseCors("Frontend");
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -27,8 +36,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
-app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
