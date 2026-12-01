@@ -16,6 +16,7 @@ public static class JobMappers
             Severity = request.Severity,
             RepairLog = request.RepairLog,
             Status = request.Status
+            
         };
 
     public static JobDto ToDto(this Job entity) =>
