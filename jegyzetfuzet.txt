@@ -1,0 +1,123 @@
+﻿HOL JÁROK MOST:
+ unit test lecserélése jon 6/e
+ 
+ 
+ 
+ 
+
+
+--1-----------
+Program.cs ben 
+/*Alkalmazás belépési pontja/ mint a springboot main osztálya
+                a .NET nem keresi meg magtól a @Service szerű osztályokat, mindet regisztálni kell itt
+                Élettartam emlékeztető: AddScoped egy HTTP kérésen belül egy példány (@ReguestScope webfejlesztésből
+                AddSingleton: egy példány az egész alkalmazásra (@Application javabol esetleg?)
+                AddTransient Minden kérésnél új példány  
+                */
+
+------2-------------
+az adatb-t inkább bbeleraktam a gitignoreba, a swagger pedig csak akkor indul, ha dev environment az aktív
+
+
+-----3-------------
+
+update projektnél merge incoming changes into the current branch vagy rebase the current branch on top of incoming changes:
+
+röviden: MERGE A META
+
+Tegyük fel, hogy a gépeden van egy C commitod, ami még nincs a GitHubon, a GitHubon pedig van egy D, ami még nincs a gépeden:
+
+            C          (helyi)
+           /
+A ── B ──●
+           \
+            D          (GitHub)
+
+Merge: a két szálat egy új merge commit (M) köti össze. Semmi nem változik a meglévő commitokon.
+
+A ── B ── C ──── M
+      \         /
+       D ──────
+
+Rebase: a git „leveszi” a C-t, felrakja a D után, és új commitként írja újra (C'). Az előzmény egyenes vonal lesz, de a C azonosítója megváltozik.
+
+A ── B ── D ── C'
+
+----------4--------
+csak a repository "kommunikál"  db-vel. A service nem tud az EntityFrameworkről csak az interfacet látja. 
+
+---5-----
+AsNoTracking() -> a visszaadott listat csak kiiratom, nem modosítom, ezert az EF nek nem kell figyelnie h valtozik-e
+
+---6--
+Miért Scoped a program.cs-ben  két interfész felvétel? a DbContext HTTP kérésenként egy példány. Ha a repository ennél hosszabb életű lenne (például Singleton), egy olyan DbContextet tartana magánál, ami a kérés végén már megszűnt.
+
+---7------
+
+?? -> alapból a bal oldal hajtódik végre, ha a bal oldal null, akk a jobb oldal
+
+---8---
+
+a null! -> null nem engedélyezettt, viszont a felkiáltójellel brute force-olva van egy kicsit-- kinda
+
+
+--9--
+A caughtException típusa sima Exception, annak nincs ParamName tulajdonsága. Az az ArgumentException-nél van.
+Az Assert.IsType<T> két dolgot csinál egyszerre:
+    o ellenőrzi, hogy tényleg ilyen típusú kivétel jött;
+    o visszaadja átkasztolva, így elérhető a .ParamName.
+    
+---10---
+[ApiController] = backend validáció. Ha a beérkező CustomerRequest megsérti
+az attribútumokat, az ASP.NET automatikusan 400 Bad Request választ ad a 
+hibalistával, és a metódusod le sem fut.
+
+
+---11---
+    private static decimal GetSeverityWeight(int severity) => severity switch
+    {
+        < 2 => 1.0m, --> az m végződés jelzi, hogy decimal literálról van szó. Enélkül double lenne, és a fordító hibát jelezne.
+        .....
+    };
+    
+---12---
+azért singleton a workhourestimator, mert nincs állapota és nincs függősége, így egyetlen példány elég az egész alkalmazásnak.
+
+----13---
+Include(job => job.Customer): a munkával együtt az ügyfelét is betölti (SQL-ben ez egy 
+JOIN). A frontenden így a munka mellé ki tudjuk írni az ügyfél nevét is, nem csak a számát.
+
+
+---14-----
+public static string GetDisplayName(this Enum value)
+    {
+        var member = value.GetType().GetMember(value.ToString()).FirstOrDefault();
+        return member?.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? value.ToString();
+    }A
+     |
+     |
+     value.GetType() → JobCategory
+     .GetMember("Engine") → az Engine enumtag leírása.
+     .GetCustomAttribute<DisplayAttribute>() → a rajta lévő [Display] attribútum.
+     .GetName() → "Motor".
+
+---15--- 
+Hibakezelés: érthető üzenet a 400-as válaszokból
+
+A probléma: az Ügyfelek oldalon az EnsureSuccessStatusCode() hiba esetén csak annyit mond, hogy „400 Bad Request”. A Munkáknál viszont fontos, hogy a felhasználó lássa, miért utasította el a szerver a kérést, például: „Az állapot nem változhat…”. a 400-as válasznak két alakja van:
+errors: mezőnkénti validációs hibák (ValidationProblemDetails);
+detail: egy üzleti szabály megsértése (ProblemDetails, a mi ErrorController-ünkből).
+
+
+--16---
+ {
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    dbContext.Database.Migrate();
+ }  A
+    |
+    |
+    A git clonozásnál az adatb nem lenne meg, ezt ezzel a sorral oldjuk meg az api program.cs ben a builder után-> adatb lesz -> happiness
+
+
+
+ 
