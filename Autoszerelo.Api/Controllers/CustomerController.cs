@@ -35,8 +35,9 @@ public class CustomerController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<AddCustomerResponse>> AddCustomer( CustomerRequest request)
     {
-        await _customerService.AddCustomerAsync(request.ToEntity());
-        return NoContent();
+        var id = await _customerService.AddCustomerAsync(request.ToEntity());
+        return CreatedAtAction(nameof(GetCustomer), 
+            new { id }, new AddCustomerResponse { Id = id });
     }
 
     [HttpPut("{id:int}")]

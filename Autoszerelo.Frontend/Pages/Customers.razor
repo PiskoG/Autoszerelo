@@ -106,6 +106,10 @@ else
         {
             _errorMessage ="Nem sikerült elérni a szervert. Fut az API?";
         }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Váratlan hiba történt: {ex.Message}";
+        }
     }
 
     private async Task SaveAsync()
@@ -127,6 +131,10 @@ else
         catch (HttpRequestException exc)
         {
             _errorMessage = $"A mentés nem sikerült. {exc.Message}";
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Váratlan hiba történt: {ex.Message}";
         }
     }
 
@@ -166,10 +174,15 @@ else
             }
 
             await LoadAsync();
+            
         }
         catch (HttpRequestException exceptionnnnnn)
         {
             _errorMessage = $"A törlés nem sikerült: {exceptionnnnnn.Message}";
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Váratlan hiba történt: {ex.Message}";
         }
     }
 }
