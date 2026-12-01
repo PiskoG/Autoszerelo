@@ -12,4 +12,5 @@ var apiBaseUrl = builder.Configuration["ApiBaseUrl"]
 
 builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(apiBaseUrl) });
 builder.Services.AddScoped<CustomerApiClient>();
+builder.Services.AddScoped<JobApiClient>();
 await builder.Build().RunAsync();
