@@ -47,6 +47,10 @@ A követelményben átfedő tartományhatárokat **alul zárt, felül nyitott** 
 | 5–6 | 1.4 |
 | 7+ | 2.0 |
 
+- A kor = aktuális év − gyártási év.
+- A leterheltség a **már meglévő** nem befejezett munkák száma (az éppen felvett vagy módosított munka nélkül).
+- A becslés felvételkor kerül kiszámításra és tárolásra. Módosításkor csak akkor számolódik újra, ha a kategória, a gyártási év vagy a súlyosság megváltozik.
+
 ## Üzleti szabályok
 - Új munka mindig **Felvett munka** állapotban indul.
 - Az állapot csak egy lépést léphet előre: Felvett munka → Elvégzés alatt → Befejezett.
