@@ -1,0 +1,284 @@
+﻿@page "/jobs"
+@inject JobApiClient JobApi
+@inject CustomerApiClient CustomerApi
+@inject IJSRuntime JS
+
+<PageTitle>Munkák</PageTitle>
+
+<h1>Munkák</h1>
+
+@if (_errorMessage is not null)
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+
+@if (_customers is { Count: 0 })
+{
+    <div class="alert alert-info">
+        Munkát csak ügyfélhez lehet felvenni. Előbb vegyél fel egy ügyfelet az
+        <a href="customers">Ügyfelek</a> oldalon.
+    </div>
+}
+else if (_customers is not null)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">@(_editingId is null ? "Új munka" : $"Munka módosítása (#{_editingId})")</h5>
+
+            <EditForm Model="_form" OnValidSubmit="SaveAsync">
+                <DataAnnotationsValidator />
+
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label">Ügyfél</label>
+                        <InputSelect class="form-select" @bind-Value="_form.CustomerId" disabled="@(_editingId is not null)">
+                            <option value="0">-- Válassz ügyfelet --</option>
+                            @foreach (var customer in _customers)
+                            {
+                                <option value="@customer.Id">@customer.Name (ügyfélszám: @customer.Id)</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => _form.CustomerId" />
+                    </div>
+
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label">Rendszám</label>
+                        <InputText class="form-control" @bind-Value="_form.LicensePlate" placeholder="ABC-123" />
+                        <ValidationMessage For="() => _form.LicensePlate" />
+                    </div>
+
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label">Gyártási év</label>
+                        <InputNumber class="form-control" @bind-Value="_form.ManufacturingYear" />
+                        <ValidationMessage For="() => _form.ManufacturingYear" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label">Kategória</label>
+                        <InputSelect class="form-select" @bind-Value="_form.Category">
+                            @foreach (var category in Enum.GetValues<JobCategory>())
+                            {
+                                <option value="@category">@category.GetDisplayName()</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => _form.Category" />
+                    </div>
+
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label">Hiba súlyossága (1–10)</label>
+                        <InputNumber class="form-control" @bind-Value="_form.Severity" min="1" max="10" />
+                        <ValidationMessage For="() => _form.Severity" />
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">Hiba rövid leírása</label>
+                    <InputTextArea class="form-control" rows="2" @bind-Value="_form.Description" />
+                    <ValidationMessage For="() => _form.Description" />
+                </div>
+
+                @if (_editingId is not null)
+                {
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Állapot</label>
+                            <InputSelect class="form-select" @bind-Value="_form.Status">
+                                @foreach (var status in AllowedStatuses())
+                                {
+                                    <option value="@status">@status.GetDisplayName()</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => _form.Status" />
+                        </div>
+
+                        <div class="col-md-8 mb-2">
+                            <label class="form-label">Javítási napló <small class="text-muted">(Befejezett állapothoz kötelező)</small></label>
+                            <InputTextArea class="form-control" rows="2" @bind-Value="_form.RepairLog" />
+                            <ValidationMessage For="() => _form.RepairLog" />
+                        </div>
+                    </div>
+                }
+
+                <button type="submit" class="btn btn-primary mt-2">Mentés</button>
+                @if (_editingId is not null)
+                {
+                    <button type="button" class="btn btn-secondary ms-2 mt-2" @onclick="CancelEdit">Mégse</button>
+                }
+            </EditForm>
+        </div>
+    </div>
+}
+
+@if (_jobs is null)
+{
+    <p><em>Betöltés...</em></p>
+}
+else if (_jobs.Count == 0)
+{
+    <p>Még nincs felvett munka.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Azonosító</th>
+                <th>Ügyfél</th>
+                <th>Rendszám</th>
+                <th>Gyártási év</th>
+                <th>Kategória</th>
+                <th>Leírás</th>
+                <th>Súlyosság</th>
+                <th>Állapot</th>
+                <th>Becsült munkaóra</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var job in _jobs)
+            {
+                <tr>
+                    <td>@job.Id</td>
+                    <td>@job.CustomerName</td>
+                    <td>@job.LicensePlate</td>
+                    <td>@job.ManufacturingYear</td>
+                    <td>@job.Category.GetDisplayName()</td>
+                    <td>@job.Description</td>
+                    <td>@job.Severity</td>
+                    <td><span class="badge @StatusBadgeClass(job.Status)">@job.Status.GetDisplayName()</span></td>
+                    <td><strong>@job.EstimatedHours.ToString("0.##")</strong> óra</td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => StartEdit(job)">Szerkesztés</button>
+                        <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => DeleteAsync(job)">Törlés</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<JobDto>? _jobs;
+    private List<CustomerDto>? _customers;
+    private JobRequest _form = new();
+    private int? _editingId;
+    private JobStatus _originalStatus;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _customers = await CustomerApi.GetCustomersAsync();
+            _jobs = await JobApi.GetJobsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Nem sikerült elérni a szervert. Fut az API?";
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _errorMessage = null;
+        try
+        {
+            if (_editingId is null)
+            {
+                await JobApi.AddJobAsync(_form);
+            }
+            else
+            {
+                await JobApi.UpdateJobAsync(_editingId.Value, _form);
+            }
+
+            CancelEdit();
+            await LoadAsync();
+        }
+        catch (ApiException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Nem sikerült elérni a szervert. Fut az API?";
+        }
+    }
+
+    private void StartEdit(JobDto job)
+    {
+        _editingId = job.Id;
+        _originalStatus = job.Status;
+        _errorMessage = null;
+        _form = new JobRequest
+        {
+            CustomerId = job.CustomerId,
+            LicensePlate = job.LicensePlate,
+            ManufacturingYear = job.ManufacturingYear,
+            Category = job.Category,
+            Description = job.Description,
+            Severity = job.Severity,
+            RepairLog = job.RepairLog,
+            Status = job.Status,
+        };
+    }
+
+    private void CancelEdit()
+    {
+        _editingId = null;
+        _form = new JobRequest();
+    }
+
+    private IEnumerable<JobStatus> AllowedStatuses()
+    {
+        yield return _originalStatus;
+        if (_originalStatus != JobStatus.Completed)
+        {
+            yield return _originalStatus + 1;
+        }
+    }
+
+    private async Task DeleteAsync(JobDto job)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm", $"Biztosan törlöd a(z) #{job.Id} munkát ({job.LicensePlate})?");
+        if (!confirmed)
+        {
+            return;
+        }
+
+        _errorMessage = null;
+        try
+        {
+            await JobApi.DeleteJobAsync(job.Id);
+            if (_editingId == job.Id)
+            {
+                CancelEdit();
+            }
+
+            await LoadAsync();
+        }
+        catch (ApiException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Nem sikerült elérni a szervert. Fut az API?";
+        }
+    }
+
+    private static string StatusBadgeClass(JobStatus status) => status switch
+    {
+        JobStatus.Recorded => "bg-secondary",
+        JobStatus.InProgress => "bg-warning text-dark",
+        _ => "bg-success",
+    };
+}
