@@ -93,11 +93,14 @@ else if (_customers is not null)
                             <ValidationMessage For="() => _form.Status" />
                         </div>
 
-                        <div class="col-md-8 mb-2">
-                            <label class="form-label">Javítási napló <small class="text-muted">(Befejezett állapothoz kötelező)</small></label>
-                            <InputTextArea class="form-control" rows="2" @bind-Value="_form.RepairLog" />
-                            <ValidationMessage For="() => _form.RepairLog" />
-                        </div>
+                        @if (_form.Status != JobStatus.Recorded)
+                        {
+                            <div class="col-md-8 mb-2">
+                                <label class="form-label">Javítási napló <small class="text-muted">(Befejezett állapothoz kötelező)</small></label>
+                                <InputTextArea class="form-control" rows="2" @bind-Value="_form.RepairLog" />
+                                <ValidationMessage For="() => _form.RepairLog" />
+                            </div>
+                        }
                     </div>
                 }
 
@@ -188,6 +191,10 @@ else
     private async Task SaveAsync()
     {
         _errorMessage = null;
+        if (_form.Status == JobStatus.Recorded)
+        {
+            _form.RepairLog = null;
+        }
         try
         {
             if (_editingId is null)
