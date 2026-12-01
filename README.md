@@ -27,18 +27,25 @@ Tesztek: `dotnet test`
 ## Munkaóra-becslés
 **Képlet:** kategória óraszáma × kor szorzó × súlyosság szorzó × leterheltség szorzó
 
-A követelményben átfedő tartományhatárokat **alul zárt, felül nyitott** intervallumként értelmeztük:
+A követelményben átfedő tartományhatárokat **alul zárt, felül nyitott** intervallumként értelmeztük.
 
-| Kor (év)  | Szorzó    |   | Nem befejezett munkák | Szorzó| 
-|           |           |---|                       |       |
-| 0–4       | 0.5       |   | 0–1                   | 1.0   |
-| 5–9       | 1.0       |   | 2–4                   | 1.2   |
-| 10–19     | 1.5       |   | 5–6                   | 1.4   |
-| 20+       | 2.0       |   | 7+                    | 2.0   |
+**Kor szorzó:**
 
-- A kor = aktuális év − gyártási év.
-- A leterheltség a **már meglévő** nem befejezett munkák száma (az éppen felvett vagy módosított munka nélkül).
-- A becslés felvételkor kerül kiszámításra és tárolásra. Módosításkor csak akkor számolódik újra, ha a kategória, a gyártási év vagy a súlyosság megváltozik.
+| Kor (év) | Szorzó |
+|---|---|
+| 0–4 | 0.5 |
+| 5–9 | 1.0 |
+| 10–19 | 1.5 |
+| 20+ | 2.0 |
+
+**Leterheltség szorzó** (nem befejezett munkák száma):
+
+| Munkák | Szorzó |
+|---|---|
+| 0–1 | 1.0 |
+| 2–4 | 1.2 |
+| 5–6 | 1.4 |
+| 7+ | 2.0 |
 
 ## Üzleti szabályok
 - Új munka mindig **Felvett munka** állapotban indul.
