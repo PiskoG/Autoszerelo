@@ -1,11 +1,10 @@
-﻿HOL JÁROK MOST:
- unit test lecserélése jon 6/e
- 
- 
- 
- 
+HOL JÁROK MOST:
 
+-> vége?
+nem: bejelentkezés, etc.
 
+=======
+ 
 --1-----------
 Program.cs ben 
 /*Alkalmazás belépési pontja/ mint a springboot main osztálya

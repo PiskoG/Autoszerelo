@@ -30,6 +30,11 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    dbContext.Database.Migrate();
+}
 app.UseExceptionHandler("/Error");
 app.UseCors("Frontend");
 // Configure the HTTP request pipeline.
