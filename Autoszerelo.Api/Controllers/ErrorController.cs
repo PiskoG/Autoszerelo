@@ -18,6 +18,10 @@ public class ErrorController : ControllerBase
             return Problem(detail: exception.Message, 
                 statusCode: StatusCodes.Status404NotFound);
         }
+        if (exception is BusinessRuleException)
+        {
+            return Problem(detail: exception.Message, statusCode: StatusCodes.Status400BadRequest);
+        }
 
         return Problem(detail: exception?.Message);
     }

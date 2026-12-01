@@ -22,6 +22,8 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddSingleton<IWorkHourEstimator, WorkHourEstimator>();
 builder.Services.AddScoped<IJobRepository, JobRepository>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IJobService, JobService>();
 
 builder.Services.AddSwaggerGen();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
