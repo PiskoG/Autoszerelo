@@ -83,6 +83,28 @@ namespace Autoszerelo.Api.Migrations
                     b.ToTable("Jobs");
                 });
 
+            modelBuilder.Entity("Autoszerelo.Api.Models.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserName")
+                        .IsUnique();
+
+                    b.ToTable("User");
+                });
+
             modelBuilder.Entity("Autoszerelo.Api.Models.Job", b =>
                 {
                     b.HasOne("Autoszerelo.Api.Models.Customer", "Customer")
