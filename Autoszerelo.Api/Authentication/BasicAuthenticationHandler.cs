@@ -11,7 +11,9 @@ namespace Autoszerelo.Api.Authentication;
 public class BasicAuthenticationHandler : AuthenticationHandler<AuthenticationSchemeOptions>
 {
     public const string SchemeName ="Basic";
-    private readonly IAuthService _authService;
+    private readonly IAuthService _authService; 
+    //Futás közben a handler pontosan az AuthService-t kapja meg. A Program.cs: builder.Services
+    //.AddScoped<IAuthService, AuthService>(); -> dependency inversion
     
     public BasicAuthenticationHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -43,7 +45,7 @@ public class BasicAuthenticationHandler : AuthenticationHandler<AuthenticationSc
         }
         catch (FormatException)
         {
-            return AuthenticateResult.Fail("Érvénytelen BBase64 kódolás");
+            return AuthenticateResult.Fail("Érvénytelen Base64 kódolás");
         }
 
         var separatorIndex = decoded.IndexOf(':');
