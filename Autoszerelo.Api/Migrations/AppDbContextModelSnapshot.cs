@@ -102,7 +102,7 @@ namespace Autoszerelo.Api.Migrations
                     b.HasIndex("UserName")
                         .IsUnique();
 
-                    b.ToTable("User");
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("Autoszerelo.Api.Models.Job", b =>

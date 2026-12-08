@@ -1,7 +1,9 @@
 using Autoszerelo.Api.Data;
+using Autoszerelo.Api.Models;
 using Microsoft.EntityFrameworkCore;
 using Autoszerelo.Api.Repositories;
 using Autoszerelo.Api.Services;
+using Microsoft.AspNetCore.Identity;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +26,9 @@ builder.Services.AddSingleton<IWorkHourEstimator, WorkHourEstimator>();
 builder.Services.AddScoped<IJobRepository, JobRepository>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IJobService, JobService>();
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddSwaggerGen();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -34,6 +39,9 @@ using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     dbContext.Database.Migrate();
+    
+    var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
+    UserSeeder.Seed(dbContext, passwordHasher);
 }
 app.UseExceptionHandler("/Error");
 app.UseCors("Frontend");
