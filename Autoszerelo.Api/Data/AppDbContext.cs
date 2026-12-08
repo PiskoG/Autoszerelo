@@ -28,7 +28,13 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Job>()
             .Property(job => job.Status)
             .HasConversion<string>();
+        
+        modelBuilder.Entity<User>()
+            .HasIndex(user => user.UserName)
+            .IsUnique();
+            
     }
+    
     
                
     
