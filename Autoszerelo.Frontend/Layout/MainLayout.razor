@@ -1,12 +1,46 @@
 ﻿@inherits LayoutComponentBase
+@inject AuthState AuthState
+@inject AuthApiClient AuthApi
+@inject NavigationManager Navigation
+
 <div class="page">
     <div class="sidebar">
-        <NavMenu/>
+        <NavMenu />
     </div>
 
     <main>
+        <div class="top-row px-4">
+            @if (AuthState.IsLoggedIn)
+            {
+                <span class="me-3">Bejelentkezve: <strong>@AuthState.Username</strong></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="LogoutAsync">Kijelentkezés</button>
+            }
+        </div>
+
         <article class="content px-4">
-            @Body
+            @if (AuthState.IsLoggedIn || IsLoginPage)
+            {
+                @Body
+            }
         </article>
     </main>
 </div>
+
+@code {
+    private bool IsLoginPage =>
+        Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("login", StringComparison.OrdinalIgnoreCase);
+
+    protected override void OnParametersSet()
+    {
+        if (!AuthState.IsLoggedIn && !IsLoginPage)
+        {
+            Navigation.NavigateTo("login");
+        }
+    }
+
+    private async Task LogoutAsync()
+    {
+        await AuthApi.LogOutAsync();
+        Navigation.NavigateTo("login");
+    }
+}

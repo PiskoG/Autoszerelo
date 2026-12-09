@@ -1,0 +1,81 @@
+﻿@page "/login"
+@using System.Runtime.InteropServices
+@inject AuthApiClient AuthApi 
+@inject NavigationManager Navigation 
+
+<PageTitle>Bejelentkezés</PageTitle>
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title mb-3">Bejelentkezés</h3>
+
+                @if (_errorMessage is not null)
+                {
+                    <div class="alert alert-danger">@_errorMessage</div>
+                }
+
+                <EditForm Model="_form" OnValidSubmit="LoginAsync">
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-2">
+                        <label class="form-label">Felhasználónév</label>
+                        <InputText class="form-control" @bind-Value="_form.Username" />
+                        <ValidationMessage For="() => _form.Username" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Jelszó</label>
+                        <InputText type="password" class="form-control" @bind-Value="_form.Password" />
+                        <ValidationMessage For="() => _form.Password" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100" disabled="@_isLoading">
+                        @(_isLoading ? "Belépés..." : "Belépés")
+                    </button>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code{
+
+    private LoginForm _form = new();
+    private string? _errorMessage;
+    private bool _isLoading;
+
+    private async Task LoginAsync()
+    {
+        _errorMessage = null;
+        _isLoading = true;
+
+        try
+        {
+            var success = await AuthApi.LoginAsync(_form.Username, _form.Password);
+            if (success)
+            {
+                Navigation.NavigateTo("customers");
+            }
+            else
+            {
+                _errorMessage = "Hibás felhasználónév vagy jelszó.";
+                _form.Password = string.Empty;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Nem sikerült elérni a szervert. Fut az api?";
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Váratlan hiba történt: {ex.Message} + skill issue";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+}
