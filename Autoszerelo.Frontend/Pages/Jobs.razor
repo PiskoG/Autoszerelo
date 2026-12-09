@@ -153,9 +153,13 @@ else
                     <td><span class="badge @StatusBadgeClass(job.Status)">@job.Status.GetDisplayName()</span></td>
                     <td><strong>@job.EstimatedHours.ToString("0.##")</strong> óra</td>
                     <td class="text-end text-nowrap">
-                        <button class="btn btn-sm btn-outline-primary" @onclick="() => StartEdit(job)">Szerkesztés</button>
-                        <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => DeleteAsync(job)">Törlés</button>
-                    </td>
+                        <button class="btn btn-sm btn-outline-primary" title="Szerkesztés" @onclick="() => StartEdit(job)">
+                            <EditIcon />
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger ms-1" title="Törlés" @onclick="() => DeleteAsync(job)">
+                            <TrashIcon />
+                        </button>
+                        </td>
                 </tr>
             }
         </tbody>

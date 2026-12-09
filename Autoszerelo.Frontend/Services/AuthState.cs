@@ -27,10 +27,11 @@ public class AuthState
 
     public async Task LoginAsync(string username, string encodedCredentials)
     {
+        await _jsRuntime.InvokeVoidAsync("sessionStorage.setItem", UsernameKey, username);
+        await _jsRuntime.InvokeVoidAsync("sessionStorage.setItem", CredentialsKey, encodedCredentials);
+
         Username = username;
         EncodedCredentials = encodedCredentials;
-        await _jsRuntime.InvokeVoidAsync("sessionStorage.setItem", UsernameKey);
-        await _jsRuntime.InvokeVoidAsync("sessionStorage.setItem", EncodedCredentials);
     }
     
     public async Task LogOutAsync()
