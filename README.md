@@ -1,4 +1,4 @@
-﻿# Autószerelő munkanyilvántartó
+# Autószerelő munkanyilvántartó
 
 Webes alkalmazás egy autószerelő műhely ügyfeleinek és javítási munkáinak nyilvántartására, munkaóra-becsléssel.
 
